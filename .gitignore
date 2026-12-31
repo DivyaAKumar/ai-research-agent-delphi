@@ -1,0 +1,30 @@
+# Environment variables & secrets
+.env
+.env.*
+!.env.example
+
+# Virtual environments & Python caches
+.venv/
+__pycache__/
+*.py[cod]
+build/
+dist/
+*.egg-info/
+
+# Tool caches
+.pytest_cache/
+.ruff_cache/
+.fastembed_cache/
+
+# Local databases & logs
+*.duckdb
+*.duckdb.wal
+*.db
+*.db-shm
+*.db-wal
+logs/
+evals/results/
+
+# Local study notes & agent guardrails
+AGENTS.md
+docs/modules/

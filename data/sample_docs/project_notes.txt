@@ -1,0 +1,32 @@
+AI Research Assistant — Engineering Notes (Delphi Portfolio Project)
+
+Architecture Overview
+---------------------
+The assistant uses a 3-agent design on Python 3.11+ powered by Agno and OpenRouter:
+- Coordinator: routes incoming questions to the right specialist agent.
+- Retriever: searches uploaded local documents via DuckDB vector similarity.
+- General: handles general queries, calculations, and mock web search lookups.
+
+Local Vector Storage Strategy
+-----------------------------
+Embeddings are generated locally with FastEmbed using BAAI/bge-small-en-v1.5,
+which outputs compact 384-dimensional float32 vectors via ONNX Runtime without
+requiring PyTorch or an external GPU.
+
+Vectors are persisted directly in DuckDB using fixed-size FLOAT[384] columns
+inside the `chunks` table alongside document metadata and SHA-256 content hashes
+in the `documents` table. Default chunking uses chunk_size=800 characters and
+chunk_overlap=100 characters with paragraph-aware recursive splitting.
+
+Reliability and Retry Backoff
+-----------------------------
+External LLM API calls use exponential backoff starting at 1.0 second with a
+maximum of 3 retries (1s, 2s, 4s delays) and a 30-second per-request timeout.
+Transient HTTP 429 and 5xx errors trigger retries; authentication and validation
+errors fail fast with clear error messages.
+
+Deployment and Storage Notes
+----------------------------
+Keep the local DuckDB knowledge file on fast SSD storage and avoid sharing a
+single DuckDB file across multiple writer processes simultaneously. Database
+files (*.duckdb), .env secrets, and local caches are strictly gitignored.
